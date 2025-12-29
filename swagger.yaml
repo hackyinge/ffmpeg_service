@@ -1,0 +1,155 @@
+openapi: 3.0.0
+info:
+  title: FFmpeg Service API
+  description: A powerful FFmpeg wrapper service for video conversion, processing, and analysis.
+  version: 1.1.0
+servers:
+  - url: http://localhost:3001
+    description: Local server
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      responses:
+        "200":
+          description: Service is running
+
+  /check-ffmpeg:
+    get:
+      summary: Check FFmpeg availability and version
+      responses:
+        "200":
+          description: FFmpeg version info
+
+  /api/ffmpeg:
+    post:
+      summary: Generic FFmpeg Execution
+      description: Execute arbitrary FFmpeg commands using placeholders.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                media:
+                  type: string
+                  format: binary
+                args:
+                  type: string
+                  description: JSON array of arguments (e.g. '["-i", "{INPUT}", "{OUTPUT}.mp4"]')
+      responses:
+        "200":
+          description: File download or JSON result
+
+  /convert/images-to-video:
+    post:
+      summary: Convert Image Sequence (ZIP) to Video
+      description: Upload a ZIP file containing image sequence. Supports Transparent WebM.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ZIP file containing images
+                fps:
+                  type: integer
+                  default: 30
+                format:
+                  type: string
+                  enum: [mp4, webm-alpha]
+                  default: mp4
+                quality:
+                  type: string
+                  enum: [high, medium, low]
+                  default: high
+      responses:
+        "200":
+          description: Generated Video
+
+  /convert/to-mp4:
+    post:
+      summary: Convert to MP4
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                media:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: MP4 Video
+
+  /convert/to-gif:
+    post:
+      summary: Convert to High Quality GIF
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                media:
+                  type: string
+                  format: binary
+                fps:
+                  type: integer
+                width:
+                  type: integer
+      responses:
+        "200":
+          description: GIF Image
+
+  /tool/compress:
+    post:
+      summary: Compress Video (Custom CRF)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                media:
+                  type: string
+                  format: binary
+                crf:
+                  type: integer
+                  description: Compression level (18-51, lower is better quality). Default 28.
+                  default: 28
+      responses:
+        "200":
+          description: Compressed Video
+
+  /tool/compress-image:
+    post:
+      summary: Compress/Convert Image
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                format:
+                  type: string
+                  enum: [jpeg, webp, png]
+                  default: webp
+                quality:
+                  type: integer
+                  description: Quality (1-100). Default 80.
+                  default: 80
+                width:
+                  type: integer
+                  description: Resize width (optional)
+      responses:
+        "200":
+          description: Processed Image
